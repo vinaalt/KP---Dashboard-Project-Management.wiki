@@ -3,7 +3,6 @@ Rancangan Dashboard: "Resource Utilization Dashboard"
 
 ### Filter Global:
 
-- Filter Rentang Tanggal (untuk melihat utilisasi dalam periode tertentu)
 - Filter Project (jika ada lebih dari satu project)
 
 ### Section 1: Ringkasan Utilisasi Mandays per Peran (Role)
