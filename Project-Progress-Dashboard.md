@@ -1,5 +1,7 @@
 ## Project Progress Dashboard
 
+Dashboard ini bertujuan untuk memudahkan manajemen dalam memantau seluruh project yang sudah, akan atau sedang dikerjakan
+
 1. Project Progress Dashboard
    - Filter Rentang Tanggal
    - Perbandingan progress seluruh project saat ini
