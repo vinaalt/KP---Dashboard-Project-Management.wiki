@@ -3,7 +3,7 @@ Rancangan Dashboard: "Resource Utilization Dashboard"
 
 ### Filter Global:
 
-- Filter Project (jika ada lebih dari satu project)
+- Filter Project 
 
 ### Section 1: Ringkasan Utilisasi Mandays per Peran (Role)
 
