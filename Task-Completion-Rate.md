@@ -1,4 +1,4 @@
-## 3. PROJECT MANAGEMENT MODULE
+# 3. PROJECT MANAGEMENT MODULE
 
 **3.1 Project Structure**
 
@@ -204,3 +204,92 @@
   | variance | DECIMAL(18,2) | Selisih |
   | created_at | TIMESTAMP | Dibuat kapan |
   | updated_at | TIMESTAMP | Diubah kapan |
+
+
+
+## 4. CONTOH QUERY 
+
+### A) Useful VIEWS for dashboard & reporting
+
+### 1. Project overview: basic counts and progress
+```sql
+
+CREATE OR REPLACE VIEW vw_project_overview AS
+SELECT
+  p.id,
+  p.name,
+  p.client_name,
+  p.status,
+  p.priority,
+  p.start_date,
+  p.target_end_date,
+  p.progress_percentage AS project_progress,
+  COUNT(DISTINCT s.id) AS total_sow,
+  COUNT(DISTINCT m.id) AS total_milestones,
+  COUNT(DISTINCT t.id) FILTER (WHERE t.status NOT IN ('completed','closed')) AS open_tasks,
+  COUNT(DISTINCT t.id) FILTER (WHERE t.status IN ('completed','closed')) AS completed_tasks
+FROM projects p
+LEFT JOIN project_sow s ON s.project_id = p.id
+LEFT JOIN project_milestones m ON m.project_id = p.id
+LEFT JOIN tasks t ON t.project_id = p.id
+GROUP BY p.id;
+
+```
+### 2. Task completion per project
+```sql
+
+CREATE OR REPLACE VIEW vw_project_task_completion AS
+SELECT
+  p.id AS project_id,
+  p.name AS project_name,
+  COUNT(t.id) FILTER (WHERE t.status IN ('completed','closed')) AS completed_tasks,
+  COUNT(t.id) AS total_tasks,
+  CASE WHEN COUNT(t.id)=0 THEN 0
+       ELSE ROUND(100.0 * SUM(CASE WHEN t.status IN ('completed','closed') THEN 1 ELSE 0 END) / COUNT(t.id),2) END AS completion_rate_pct
+FROM projects p
+LEFT JOIN tasks t ON t.project_id = p.id
+GROUP BY p.id;
+```
+
+### 3. SoW progress computed from milestone average
+```sql
+
+CREATE OR REPLACE VIEW vw_sow_progress AS
+SELECT
+  s.id AS sow_id,
+  s.title AS sow_title,
+  s.project_id,
+  COALESCE(ROUND(AVG(m.progress_percentage)::numeric,2),0) AS avg_milestone_progress_pct,
+  s.progress_percentage AS sow_manual_progress_pct,
+  CASE WHEN s.progress_percentage IS NULL THEN COALESCE(ROUND(AVG(m.progress_percentage)::numeric,2),0)
+       ELSE s.progress_percentage END AS effective_progress_pct
+FROM project_sow s
+LEFT JOIN project_milestones m ON m.sow_id = s.id
+GROUP BY s.id, s.title, s.project_id, s.progress_percentage;
+```
+### B) Function: recalc_milestone_progress(milestone_id)
+### 1. Project overview: basic counts and progress
+```sql
+
+CREATE OR REPLACE VIEW vw_project_overview AS
+SELECT
+  p.id,
+  p.name,
+  p.client_name,
+  p.status,
+  p.priority,
+  p.start_date,
+  p.target_end_date,
+  p.progress_percentage AS project_progress,
+  COUNT(DISTINCT s.id) AS total_sow,
+  COUNT(DISTINCT m.id) AS total_milestones,
+  COUNT(DISTINCT t.id) FILTER (WHERE t.status NOT IN ('completed','closed')) AS open_tasks,
+  COUNT(DISTINCT t.id) FILTER (WHERE t.status IN ('completed','closed')) AS completed_tasks
+FROM projects p
+LEFT JOIN project_sow s ON s.project_id = p.id
+LEFT JOIN project_milestones m ON m.project_id = p.id
+LEFT JOIN tasks t ON t.project_id = p.id
+GROUP BY p.id;
+
+```
+
